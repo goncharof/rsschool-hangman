@@ -10,6 +10,21 @@ class HangmanGame {
     this.keyboardContainer = null;
     this.message = null;
     this.init();
+    this.addKeyboardListener();
+  }
+
+  addKeyboardListener() {
+    document.addEventListener('keydown', (event) => {
+      const key = event.key.toUpperCase();
+      if (/^[A-Z]$/.test(key)) {
+        const button = Array.from(this.keyboardContainer.getElementsByTagName('button'))
+          .find(btn => btn.textContent === key);
+        
+        if (button && !button.disabled) {
+          this.handleGuess(key);
+        }
+      }
+    });
   }
 
   init() {
@@ -29,7 +44,7 @@ class HangmanGame {
 
   createHangman() {
     this.hangman = document.createElement('div');
-    this.hangman.className = 'hangman-';
+    this.hangman.className = 'hangman';
 
     // Create gallows
     const gallows = document.createElement('div');
