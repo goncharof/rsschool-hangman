@@ -9,6 +9,7 @@ class HangmanGame {
     this.hangman = null;
     this.keyboardContainer = null;
     this.message = null;
+    this.modal = null;
     this.init();
     this.addKeyboardListener();
   }
@@ -33,6 +34,7 @@ class HangmanGame {
     this.createWord();
     this.createKeyboard();
     this.createMessage();
+    this.createModal();
     this.startNewGame();
   }
 
@@ -40,6 +42,50 @@ class HangmanGame {
     this.gameContainer = document.createElement('div');
     this.gameContainer.className = 'game-container';
     document.body.appendChild(this.gameContainer);
+  }
+
+  createModal() {
+    this.modal = document.createElement('div');
+    this.modal.className = 'modal';
+    
+    const modalContent = document.createElement('div');
+    modalContent.className = 'modal-content';
+    
+    const modalMessage = document.createElement('p');
+    modalMessage.className = 'modal-message';
+    modalContent.appendChild(modalMessage);
+    
+    const modalWord = document.createElement('p');
+    modalWord.className = 'modal-word';
+    modalContent.appendChild(modalWord);
+    
+    const playAgainButton = document.createElement('button');
+    playAgainButton.textContent = 'Play Again';
+    playAgainButton.className = 'play-again-button';
+    playAgainButton.addEventListener('click', () => {
+      this.hideModal();
+      this.startNewGame();
+    });
+    modalContent.appendChild(playAgainButton);
+    
+    this.modal.appendChild(modalContent);
+    document.body.appendChild(this.modal);
+  }
+
+  showModal(won) {
+    const modalMessage = this.modal.querySelector('.modal-message');
+    const modalWord = this.modal.querySelector('.modal-word');
+    
+    modalMessage.textContent = won ? 
+      'Congratulations! You won!' : 
+      'Game Over! Better luck next time!';
+    
+    modalWord.textContent = `The word was: ${this.word}`;
+    this.modal.classList.add('visible');
+  }
+
+  hideModal() {
+    this.modal.classList.remove('visible');
   }
 
   createHangman() {
@@ -151,7 +197,7 @@ class HangmanGame {
     if (this.word.includes(letter)) {
       button.classList.add('correct');
       if (this.hasWon()) {
-        this.message.textContent = 'Congratulations! You won!';
+        this.showModal(true);
         this.disableAllButtons();
       }
     } else {
@@ -166,7 +212,7 @@ class HangmanGame {
       }
 
       if (this.remainingGuesses <= 0) {
-        this.message.textContent = `Game Over! The word was: ${this.word}`;
+        this.showModal(false);
         this.disableAllButtons();
       }
     }
