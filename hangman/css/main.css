@@ -60,12 +60,14 @@ body {
 /* Body parts */
 .body-part {
   position: absolute;
-  display: none;
+  display: block;
+  opacity: 0;
   background-color: #333;
+  transition: opacity 0.3s ease-in-out;
 }
 
 .body-part.visible {
-  display: block;
+  opacity: 1;
 }
 
 /* Head */
@@ -127,7 +129,7 @@ body {
   margin-top: 1rem;
 }
 
-.word {
+.word-container {
   margin-bottom: 2rem;
 }
 
