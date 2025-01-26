@@ -1,102 +1,115 @@
 class HangmanGame {
-    constructor() {
-      this.words = ['RSSCHOOL', 'LEARNING', 'JAVASCRIPT', 'HANGMAN', 'PROGRAMMING', 'COMPUTER', 'WEB', 'DEVELOPMENT'];
-      this.word = '';
-      this.guessedLetters = new Set();
-      this.remainingGuesses = 6;
-      this.gameContainer = null;
-      this.word = null;
-      this.hangman = null;
-      this.keyboardContainer = null;
-      this.message = null;
-      this.init();
-    }
+  constructor() {
+    this.words = ['RSSCHOOL', 'LEARNING', 'JAVASCRIPT', 'HANGMAN', 'PROGRAMMING', 'COMPUTER', 'WEB', 'DEVELOPMENT'];
+    this.word = '';
+    this.guessedLetters = new Set();
+    this.remainingGuesses = 6;
+    this.gameContainer = null;
+    this.word = null;
+    this.hangman = null;
+    this.keyboardContainer = null;
+    this.message = null;
+    this.init();
+  }
 
-    createGameContainer() {
-      this.gameContainer = document.createElement('div');
-      this.gameContainer.className = 'game-container';
-      document.body.appendChild(this.gameContainer);
+  init() {
+    this.createGameContainer();
+    this.createHangman();
+    this.createWord();
+    this.createKeyboard();
+    this.createMessage();
+    this.startNewGame();
+  }
+
+  createGameContainer() {
+    this.gameContainer = document.createElement('div');
+    this.gameContainer.className = 'game-container';
+    document.body.appendChild(this.gameContainer);
   }
 
   createHangman() {
-      this.hangman = document.createElement('div');
-      this.hangman.className = 'hangman-';
-      
-      // Create gallows
-      const gallows = document.createElement('div');
-      gallows.className = 'gallows';
-      
-      // Create body parts (initially hidden)
-      const bodyParts = ['head', 'body', 'left-arm', 'right-arm', 'left-leg', 'right-leg'];
-      bodyParts.forEach(part => {
-          const bodyPart = document.createElement('div');
-          bodyPart.className = `body-part ${part}`;
-          gallows.appendChild(bodyPart);
-      });
+    this.hangman = document.createElement('div');
+    this.hangman.className = 'hangman-';
 
-      this.hangman.appendChild(gallows);
-      this.gameContainer.appendChild(this.hangman);
+    // Create gallows
+    const gallows = document.createElement('div');
+    gallows.className = 'gallows';
 
-      // Create attempts counter
-      const attemptsCounter = document.createElement('div');
-      attemptsCounter.className = 'attempts-counter';
-      attemptsCounter.textContent = `Remaining attempts: ${this.remainingGuesses}`;
-      this.hangman.appendChild(attemptsCounter);
+    // Create body parts (initially hidden)
+    const bodyParts = ['head', 'body', 'left-arm', 'right-arm', 'left-leg', 'right-leg'];
+    bodyParts.forEach(part => {
+      const bodyPart = document.createElement('div');
+      bodyPart.className = `body-part ${part}`;
+      gallows.appendChild(bodyPart);
+    });
+
+    this.hangman.appendChild(gallows);
+    this.gameContainer.appendChild(this.hangman);
+
+    // Create attempts counter
+    const attemptsCounter = document.createElement('div');
+    attemptsCounter.className = 'attempts-counter';
+    attemptsCounter.textContent = `Remaining attempts: ${this.remainingGuesses}`;
+    this.hangman.appendChild(attemptsCounter);
   }
 
   createWord() {
-      this.word = document.createElement('div');
-      this.word.className = 'word-';
-      this.gameContainer.appendChild(this.word);
+    this.word = document.createElement('div');
+    this.word.className = 'word-';
+    this.gameContainer.appendChild(this.word);
   }
 
   createKeyboard() {
-      this.keyboardContainer = document.createElement('div');
-      this.keyboardContainer.className = 'keyboard';
-      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-      
-      letters.forEach(letter => {
-          const button = document.createElement('button');
-          button.textContent = letter;
-          button.className = 'keyboard-button';
-          this.keyboardContainer.appendChild(button);
-      });
+    this.keyboardContainer = document.createElement('div');
+    this.keyboardContainer.className = 'keyboard';
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-      this.gameContainer.appendChild(this.keyboardContainer);
+    letters.forEach(letter => {
+      const button = document.createElement('button');
+      button.textContent = letter;
+      button.className = 'keyboard-button';
+      this.keyboardContainer.appendChild(button);
+    });
+
+    this.gameContainer.appendChild(this.keyboardContainer);
   }
 
   createMessage() {
-      this.message = document.createElement('div');
-      this.message.className = 'message';
-      this.gameContainer.appendChild(this.message);
+    this.message = document.createElement('div');
+    this.message.className = 'message';
+    this.gameContainer.appendChild(this.message);
 
-      const newGameButton = document.createElement('button');
-      newGameButton.textContent = 'New Game';
-      newGameButton.className = 'new-game-button';
-      newGameButton.addEventListener('click', () => this.startNewGame());
-      this.gameContainer.appendChild(newGameButton);
+    const newGameButton = document.createElement('button');
+    newGameButton.textContent = 'New Game';
+    newGameButton.className = 'new-game-button';
+    newGameButton.addEventListener('click', () => this.startNewGame());
+    this.gameContainer.appendChild(newGameButton);
   }
 
   startNewGame() {
-      this.word = this.words[Math.floor(Math.random() * this.words.length)];
-      this.guessedLetters.clear();
-      this.remainingGuesses = 6;
-      this.update();
-      this.message.textContent = '';
-      
-      // Reset keyboard buttons
-      const buttons = this.keyboardContainer.getElementsByTagName('button');
-      Array.from(buttons).forEach(button => {
-          button.disabled = false;
-          button.classList.remove('correct', 'incorrect');
-      });
+    this.word = this.words[Math.floor(Math.random() * this.words.length)];
+    this.guessedLetters.clear();
+    this.remainingGuesses = 6;
+    this.update();
+    this.message.textContent = '';
 
-      // Hide all body parts
-      const bodyParts = document.querySelectorAll('.body-part');
-      bodyParts.forEach(part => part.classList.remove('visible'));
+    // Reset keyboard buttons
+    const buttons = this.keyboardContainer.getElementsByTagName('button');
+    Array.from(buttons).forEach(button => {
+      button.disabled = false;
+      button.classList.remove('correct', 'incorrect');
+    });
 
-      // Reset attempts counter
-      const attemptsCounter = document.querySelector('.attempts-counter');
-      attemptsCounter.textContent = `Remaining attempts: ${this.remainingGuesses}`;
+    // Hide all body parts
+    const bodyParts = document.querySelectorAll('.body-part');
+    bodyParts.forEach(part => part.classList.remove('visible'));
+
+    // Reset attempts counter
+    const attemptsCounter = document.querySelector('.attempts-counter');
+    attemptsCounter.textContent = `Remaining attempts: ${this.remainingGuesses}`;
   }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  new HangmanGame();
+});
