@@ -5,7 +5,7 @@ class HangmanGame {
     this.guessedLetters = new Set();
     this.remainingGuesses = 6;
     this.gameContainer = null;
-    this.word = null;
+    this.wordContainer = null;
     this.hangman = null;
     this.keyboardContainer = null;
     this.message = null;
@@ -54,9 +54,9 @@ class HangmanGame {
   }
 
   createWord() {
-    this.word = document.createElement('div');
-    this.word.className = 'word-';
-    this.gameContainer.appendChild(this.word);
+    this.wordContainer = document.createElement('div');
+    this.wordContainer.className = 'word-container';
+    this.gameContainer.appendChild(this.wordContainer);
   }
 
   createKeyboard() {
@@ -68,6 +68,7 @@ class HangmanGame {
       const button = document.createElement('button');
       button.textContent = letter;
       button.className = 'keyboard-button';
+      button.addEventListener('click', () => this.handleGuess(letter));
       this.keyboardContainer.appendChild(button);
     });
 
@@ -107,6 +108,64 @@ class HangmanGame {
     // Reset attempts counter
     const attemptsCounter = document.querySelector('.attempts-counter');
     attemptsCounter.textContent = `Remaining attempts: ${this.remainingGuesses}`;
+  }
+
+  update() {
+    // Update word 
+    this.wordContainer.innerHTML = this.word
+      .split('')
+      .map(letter => `<span class="letter">${this.guessedLetters.has(letter) ? letter : '_'}</span>`)
+      .join('');
+
+    // Update attempts counter
+    const attemptsCounter = document.querySelector('.attempts-counter');
+    attemptsCounter.textContent = `Remaining attempts: ${this.remainingGuesses}`;
+  }
+
+  handleGuess(letter) {
+    if (this.remainingGuesses <= 0) return;
+
+    const button = Array.from(this.keyboardContainer.getElementsByTagName('button'))
+      .find(btn => btn.textContent === letter);
+
+    if (this.guessedLetters.has(letter)) return;
+
+    this.guessedLetters.add(letter);
+    button.disabled = true;
+
+    if (this.word.includes(letter)) {
+      button.classList.add('correct');
+      if (this.hasWon()) {
+        this.message.textContent = 'Congratulations! You won!';
+        this.disableAllButtons();
+      }
+    } else {
+      button.classList.add('incorrect');
+      this.remainingGuesses--;
+
+      // Show next body part
+      const bodyParts = document.querySelectorAll('.body-part');
+      const partToShow = bodyParts[5 - this.remainingGuesses];
+      if (partToShow) {
+        partToShow.classList.add('visible');
+      }
+
+      if (this.remainingGuesses <= 0) {
+        this.message.textContent = `Game Over! The word was: ${this.word}`;
+        this.disableAllButtons();
+      }
+    }
+
+    this.update();
+  }
+
+  hasWon() {
+    return [...this.word].every(letter => this.guessedLetters.has(letter));
+  }
+
+  disableAllButtons() {
+    const buttons = this.keyboardContainer.getElementsByTagName('button');
+    Array.from(buttons).forEach(button => button.disabled = true);
   }
 }
 
