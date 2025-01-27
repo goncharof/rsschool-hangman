@@ -1,11 +1,45 @@
 class HangmanGame {
   constructor() {
-    this.words = ['RSSCHOOL', 'LEARNING', 'JAVASCRIPT', 'HANGMAN', 'PROGRAMMING', 'COMPUTER', 'WEB', 'DEVELOPMENT'];
-    this.word = '';
+    this.words = [
+      {
+        word: 'RSSCHOOL',
+        question: 'Which educational platform offers free Front-end and JavaScript courses?'
+      },
+      {
+        word: 'LEARNING',
+        question: 'The process of acquiring new knowledge and skills'
+      },
+      {
+        word: 'JAVASCRIPT',
+        question: 'The most popular programming language for web development'
+      },
+      {
+        word: 'HANGMAN',
+        question: 'A word-guessing game where incorrect guesses build a gallows'
+      },
+      {
+        word: 'PROGRAMMING',
+        question: 'The process of creating computer software using code'
+      },
+      {
+        word: 'COMPUTER',
+        question: 'An electronic device that processes data and follows instructions'
+      },
+      {
+        word: 'WEB',
+        question: 'A system of interconnected documents and resources, accessed via the Internet'
+      },
+      {
+        word: 'DEVELOPMENT',
+        question: 'The process of creating and maintaining software applications'
+      }
+    ];
+    this.currentWord = null;
     this.guessedLetters = new Set();
     this.remainingGuesses = 6;
     this.gameContainer = null;
     this.wordContainer = null;
+    this.questionContainer = null;
     this.hangman = null;
     this.keyboardContainer = null;
     this.message = null;
@@ -31,6 +65,7 @@ class HangmanGame {
   init() {
     this.createGameContainer();
     this.createHangman();
+    this.createQuestion();
     this.createWord();
     this.createKeyboard();
     this.createMessage();
@@ -42,6 +77,12 @@ class HangmanGame {
     this.gameContainer = document.createElement('div');
     this.gameContainer.className = 'game-container';
     document.body.appendChild(this.gameContainer);
+  }
+
+  createQuestion() {
+    this.questionContainer = document.createElement('div');
+    this.questionContainer.className = 'question-container';
+    this.gameContainer.appendChild(this.questionContainer);
   }
 
   createModal() {
@@ -80,7 +121,7 @@ class HangmanGame {
       'Congratulations! You won!' : 
       'Game Over! Better luck next time!';
     
-    modalWord.textContent = `The word was: ${this.word}`;
+    modalWord.textContent = `The word was: ${this.currentWord.word}`;
     this.modal.classList.add('visible');
   }
 
@@ -149,11 +190,14 @@ class HangmanGame {
   }
 
   startNewGame() {
-    this.word = this.words[Math.floor(Math.random() * this.words.length)];
+    this.currentWord = this.words[Math.floor(Math.random() * this.words.length)];
     this.guessedLetters.clear();
     this.remainingGuesses = 6;
     this.update();
     this.message.textContent = '';
+
+    // Update question
+    this.questionContainer.textContent = this.currentWord.question;
 
     // Reset keyboard buttons
     const buttons = this.keyboardContainer.getElementsByTagName('button');
@@ -173,7 +217,7 @@ class HangmanGame {
 
   update() {
     // Update word 
-    this.wordContainer.innerHTML = this.word
+    this.wordContainer.innerHTML = this.currentWord.word
       .split('')
       .map(letter => `<span class="letter">${this.guessedLetters.has(letter) ? letter : '_'}</span>`)
       .join('');
@@ -194,7 +238,7 @@ class HangmanGame {
     this.guessedLetters.add(letter);
     button.disabled = true;
 
-    if (this.word.includes(letter)) {
+    if (this.currentWord.word.includes(letter)) {
       button.classList.add('correct');
       if (this.hasWon()) {
         this.showModal(true);
@@ -221,7 +265,7 @@ class HangmanGame {
   }
 
   hasWon() {
-    return [...this.word].every(letter => this.guessedLetters.has(letter));
+    return [...this.currentWord.word].every(letter => this.guessedLetters.has(letter));
   }
 
   disableAllButtons() {

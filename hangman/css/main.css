@@ -23,6 +23,16 @@ body {
   width: 90%;
 }
 
+.question-container {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
 .hangman {
   margin-bottom: 2rem;
   position: relative;
