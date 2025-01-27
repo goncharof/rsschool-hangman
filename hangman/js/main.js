@@ -1,6 +1,6 @@
 class HangmanGame {
   constructor() {
-    this.words = [
+    this.allWords = [
       {
         word: 'RSSCHOOL',
         question: 'Which educational platform offers free Front-end and JavaScript courses?'
@@ -34,6 +34,7 @@ class HangmanGame {
         question: 'The process of creating and maintaining software applications'
       }
     ];
+    this.availableWords = [...this.allWords];
     this.currentWord = null;
     this.guessedLetters = new Set();
     this.remainingGuesses = 6;
@@ -46,6 +47,20 @@ class HangmanGame {
     this.modal = null;
     this.init();
     this.addKeyboardListener();
+  }
+
+  getRandomWord() {
+    // If all words have been used, reset the available words
+    if (this.availableWords.length === 0) {
+      this.availableWords = [...this.allWords];
+      this.message.textContent = 'All words have been played! Starting a new round.';
+    }
+
+    // Get a random index from remaining words
+    const randomIndex = Math.floor(Math.random() * this.availableWords.length);
+    // Remove and return the word at that index
+    const word = this.availableWords.splice(randomIndex, 1)[0];
+    return word;
   }
 
   addKeyboardListener() {
@@ -190,7 +205,7 @@ class HangmanGame {
   }
 
   startNewGame() {
-    this.currentWord = this.words[Math.floor(Math.random() * this.words.length)];
+    this.currentWord = this.getRandomWord();
     this.guessedLetters.clear();
     this.remainingGuesses = 6;
     this.update();
